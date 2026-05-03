@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ForgeResume | Resume Builder Prototype</title>
+  <link rel="icon" type="image/svg+xml" href="app/assets/favicon.svg">
+  <link rel="stylesheet" href="libs/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+  <!-- Page Header / Brand + Print Action -->
+  <header class="container py-3 d-print-none">
+    <nav class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+      <div class="d-flex align-items-center gap-2">
+        <img src="app/assets/favicon.svg" alt="ForgeResume logo" width="38" height="38">
+        <div>
+          <h1 class="h4 m-0">ForgeResume</h1>
+          <small class="text-muted">Frontend Prototype</small>
+        </div>
+      </div>
+      <button id="btnPrintResume" class="btn btn-outline-secondary">Print / Save PDF</button>
+    </nav>
+  </header>
+
+  <!-- Main App Content -->
+  <main class="container pb-4">
+    <!-- Value Proposition -->
+    <section class="p-4 mb-4 rounded text-bg-primary d-print-none">
+      <h2 class="h5">Build targeted resumes quickly</h2>
+      <p class="m-0">Create reusable job, skills, certifications, and awards entries. Select only what you want for this specific resume and preview it live.</p>
+    </section>
+
+    <!-- Two-Column Layout: Form Controls (Left) + Live Preview (Right) -->
+    <div class="row g-4">
+      <!-- Left Column: Resume Data Entry -->
+      <div class="col-lg-5 d-print-none">
+        <!-- Profile Card -->
+        <div class="card p-3 mb-3 shadow-sm">
+          <p class="small text-uppercase text-secondary fw-semibold mb-2">Profile</p>
+          <!-- Profile Field: Full Name -->
+          <div class="mb-2">
+            <label for="strFullName" class="form-label">Full Name</label>
+            <input id="strFullName" class="form-control" placeholder="John Smith">
+          </div>
+          <!-- Profile Field: Headline -->
+          <div class="mb-2">
+            <label for="strHeadline" class="form-label">Headline</label>
+            <input id="strHeadline" class="form-control" placeholder="Software Developer | Web Applications">
+          </div>
+          <!-- Profile Field: Contact Line -->
+          <div class="mb-2">
+            <label for="strContact" class="form-label">Contact Line</label>
+            <input id="strContact" class="form-control" placeholder="email | phone | city, state | portfolio">
+          </div>
+          <!-- Profile Field: Professional Summary -->
+          <div>
+            <label for="strSummary" class="form-label">Professional Summary</label>
+            <textarea id="strSummary" class="form-control" rows="3" placeholder="Short summary tailored to role"></textarea>
+          </div>
+        </div>
+
+        <!-- AI Assistant Prompt Helper -->
+        <div class="card p-3 mb-3 shadow-sm">
+          <p class="small text-uppercase text-secondary fw-semibold mb-2">AI Resume Prompt</p>
+          <label for="strAiPrompt" class="form-label">Prompt for Gemini (or another AI assistant)</label>
+          <textarea id="strAiPrompt" class="form-control mb-2" rows="6" placeholder="Paste your resume details and ask for targeted suggestions."></textarea>
+          <p class="small text-muted mb-2">Example prompt:</p>
+          <div class="small border rounded bg-light p-2 mb-2">
+            Review my resume for a [job title] role. Suggest stronger bullet points with action verbs, identify missing skills, and recommend improvements for ATS keywords.
+          </div>
+          <button id="btnAskGemini" class="btn btn-primary btn-sm mb-2">Get AI Suggestions</button>
+          <div id="divAiResponse" class="small border rounded bg-white p-2 d-none"></div>
+          <p class="small text-muted mb-0">Tip: Replace bracketed text, then copy this into Gemini for tailored feedback.</p>
+        </div>
+
+        <!-- Data Category Tabs -->
+        <ul class="nav nav-tabs" id="ulDataTabs" role="tablist">
+          <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#secJobsPanel" type="button">Jobs</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#secSkillsPanel" type="button">Skills</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#secCertsPanel" type="button">Certs</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#secAwardsPanel" type="button">Awards</button></li>
+        </ul>
+
+        <!-- Tab Panels: Jobs / Skills / Certifications / Awards -->
+        <div class="tab-content card p-3 border-top-0 rounded-top-0 shadow-sm">
+          <!-- Jobs Panel -->
+          <section class="tab-pane fade show active" id="secJobsPanel">
+            <p class="small text-uppercase text-secondary fw-semibold mb-2">Add Job</p>
+            <input id="strJobTitle" class="form-control mb-2" placeholder="Job title">
+            <input id="strJobCompany" class="form-control mb-2" placeholder="Company">
+            <input id="strJobDates" class="form-control mb-2" placeholder="Dates (e.g., 2023 - Present)">
+            <textarea id="strJobDetails" class="form-control mb-2" rows="2" placeholder="Responsibilities or achievements"></textarea>
+            <button data-add="jobs" class="btn btn-primary btn-sm">Add Job</button>
+            <div id="divJobsList" class="mt-3"></div>
+          </section>
+
+          <!-- Skills Panel -->
+          <section class="tab-pane fade" id="secSkillsPanel">
+            <p class="small text-uppercase text-secondary fw-semibold mb-2">Add Skill</p>
+            <input id="strSkillCategory" class="form-control mb-2" placeholder="Category (e.g., Languages)">
+            <input id="strSkillName" class="form-control mb-2" placeholder="Skill">
+            <button data-add="skills" class="btn btn-primary btn-sm">Add Skill</button>
+            <div id="divSkillsList" class="mt-3"></div>
+          </section>
+
+          <!-- Certifications Panel -->
+          <section class="tab-pane fade" id="secCertsPanel">
+            <p class="small text-uppercase text-secondary fw-semibold mb-2">Add Certification</p>
+            <input id="strCertName" class="form-control mb-2" placeholder="Certification">
+            <input id="strCertOrg" class="form-control mb-2" placeholder="Issuer">
+            <button data-add="certs" class="btn btn-primary btn-sm">Add Certification</button>
+            <div id="divCertsList" class="mt-3"></div>
+          </section>
+
+          <!-- Awards Panel -->
+          <section class="tab-pane fade" id="secAwardsPanel">
+            <p class="small text-uppercase text-secondary fw-semibold mb-2">Add Award</p>
+            <input id="strAwardName" class="form-control mb-2" placeholder="Award">
+            <input id="strAwardYear" class="form-control mb-2" placeholder="Year">
+            <button data-add="awards" class="btn btn-primary btn-sm">Add Award</button>
+            <div id="divAwardsList" class="mt-3"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Right Column: Resume Preview -->
+      <div class="col-lg-7">
+        <!-- Printable Resume Preview Card -->
+        <article class="bg-white p-4 border rounded shadow-sm" id="artResumePreview" aria-live="polite">
+          
+          <!-- Preview Header: Identity + Contact -->
+          <header class="pb-3 mb-3 border-bottom">
+            <h2 class="h3 mb-1" id="txtPreviewName">Your Name</h2>
+            <p class="mb-1" id="txtPreviewHeadline">Your Headline</p>
+            <small id="txtPreviewContact">email | phone | location | portfolio</small>
+          </header>
+
+          <!-- Preview Section: Summary -->
+          <section class="mb-3">
+            <h3 class="h6 text-uppercase">Summary</h3>
+            <p id="txtPreviewSummary" class="mb-0 text-muted fst-italic text-break" style="overflow-wrap: anywhere;">Add a professional summary in the form.</p>
+          </section>
+
+          <!-- Preview Section: Experience -->
+          <section class="mb-3">
+            <h3 class="h6 text-uppercase">Experience</h3>
+            <div id="divPreviewJobs"><p class="text-muted fst-italic mb-0">Select and add jobs to include.</p></div>
+          </section>
+
+          <!-- Preview Section: Skills -->
+          <section class="mb-3">
+            <h3 class="h6 text-uppercase">Skills</h3>
+            <div id="divPreviewSkills"><p class="text-muted fst-italic mb-0">Select skills to include.</p></div>
+          </section>
+
+          <!-- Preview Section: Certifications -->
+          <section class="mb-3">
+            <h3 class="h6 text-uppercase">Certifications</h3>
+            <div id="divPreviewCerts"><p class="text-muted fst-italic mb-0">Select certifications to include.</p></div>
+          </section>
+
+          <!-- Preview Section: Awards -->
+          <section>
+            <h3 class="h6 text-uppercase">Awards</h3>
+            <div id="divPreviewAwards"><p class="text-muted fst-italic mb-0">Select awards to include.</p></div>
+          </section>
+        </article>
+      </div>
+    </div>
+
+    <!-- Footer Note -->
+    <footer class="mt-4 small text-muted d-print-none">
+      Prototype note: AI feedback, local storage, and API key management are represented as frontend placeholders only.
+    </footer>
+  </main>
+
+  <!-- Scripts -->
+  <script src="libs/bootstrap.bundle.min.js"></script>
+  <script src="app/js/main.js"></script>
+</body>
+</html>
